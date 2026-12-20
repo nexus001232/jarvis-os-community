@@ -12,7 +12,7 @@ This community edition exports the Control Center frontend, core Python API/doma
 
 - **Included:** Next.js dashboard, same-origin route gateway, loopback Python HTTP API, task/job/worker state rules, optional PostgreSQL schema and role checks, and an in-memory demo fixture with zero external services.
 - **Excluded:** Private repository history, internal roadmaps and context notes, personal application trackers, live messaging adapters, deployment infrastructure, credentials, and prebuilt binaries.
-- **Licensing status:** First-party `LICENSE` is installed at final publication after owner approval. Separately installed dependencies keep their own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
+- **License:** First-party community source is released under the [MIT License](LICENSE). Separately installed dependencies keep their own licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Quick Start (Synthetic Demo)
 
