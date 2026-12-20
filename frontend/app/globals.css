@@ -100,10 +100,15 @@ tbody tr:hover { background: #f8faf9; }
 tbody tr { border-top: 1px solid var(--border); }
 .record-name { width: 37%; overflow-wrap: anywhere; font-weight: 600; }
 .badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: 4px; padding: .17rem .48rem; border: 1px solid transparent; color: var(--muted); white-space: nowrap; font-size: .8rem; font-weight: 550; }
-.state-completed, .state-enabled { color: var(--success); background: #e5f3ec; }
-.state-failed, .state-delivery_uncertain { color: var(--error); background: #fcebed; }
-.state-queued { color: var(--warning); background: #fff4da; }
-.state-running, .state-open { color: var(--info); background: #e7f0f8; }
+.state-completed, .state-enabled, .state-accepted { color: var(--success); background: #e5f3ec; }
+.state-failed, .state-delivery_uncertain, .state-blocked, .state-rejected { color: var(--error); background: #fcebed; }
+.state-queued, .state-pending { color: var(--warning); background: #fff4da; }
+.state-running, .state-open, .state-returned { color: var(--info); background: #e7f0f8; }
+.state-historical { color: var(--muted); background: #edf1ef; }
+.mode-actual { color: var(--success); background: #e5f3ec; }
+.mode-simulated { color: var(--warning); background: #fff4da; }
+.exec-note { margin-top: .25rem; color: var(--muted); font-weight: 400; font-size: .82rem; overflow-wrap: anywhere; }
+.exec-thread { overflow-wrap: anywhere; font-size: .8rem; }
 .timeline { list-style: none; margin: 0; padding: var(--space-4); }
 .timeline li { position: relative; margin-left: .5rem; padding: 0 0 var(--space-4) var(--space-5); border-left: 1px solid var(--border); }
 .timeline li::before { content: ""; position: absolute; left: -.28rem; top: .55rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); }
@@ -115,6 +120,8 @@ tbody tr { border-top: 1px solid var(--border); }
 .panel > .notice { margin: var(--space-4); }
 .danger { color: var(--error); background: #fcebed; }
 .success { color: var(--success); background: #e5f3ec; }
+.warning { color: var(--warning); background: #fff4da; }
+.info { color: var(--info); background: #e7f0f8; }
 .sign-in { min-height: 100vh; display: grid; align-items: center; justify-items: center; padding: var(--space-4); }
 .sign-in-card { width: min(100%, 29rem); padding: clamp(1.25rem, 5vw, 2.5rem); box-shadow: none; }
 .sign-in-card h1 { margin-top: var(--space-5); }
@@ -161,5 +168,4 @@ dialog::backdrop { background: #17262288; }
 @media (min-width: 360px) and (max-width: 760px) {
   .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sidebar nav button { justify-content: center; padding-inline: .25rem; font-size: .82rem; }
-  .sidebar nav button:last-child { grid-column: span 2; }
 }

@@ -2,6 +2,8 @@
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
+from pathlib import Path
 import re
 import secrets
 import signal
@@ -10,6 +12,7 @@ from threading import BoundedSemaphore, Lock
 from time import monotonic
 
 from .config import Settings
+from .executions import ExecutionStore, FilesystemExecutionStore
 from .jobs import Job, JobError, JobService
 from .postgres import PostgresJobStore, PostgresTaskStore
 from .tasks import StorageError, Task, TaskCompleted, TaskError, TaskNotFound, TaskService
@@ -85,10 +88,21 @@ def job_view(job: Job, *, include_text: bool = False) -> dict:
 
 
 class DashboardAPI:
-    def __init__(self, tasks: TaskService, jobs: JobService, session: Session):
+    def __init__(
+        self,
+        tasks: TaskService,
+        jobs: JobService,
+        session: Session,
+        executions: ExecutionStore | None = None,
+    ):
         self.tasks = tasks
         self.jobs = jobs
         self.session = session
+        if executions is not None:
+            self.executions = executions
+        else:
+            env_dir = os.environ.get("JARVIS_EXECUTION_DIR", "").strip()
+            self.executions = FilesystemExecutionStore(Path(env_dir) if env_dir else None)
 
     def read(self, path: str):
         match path:
@@ -100,6 +114,8 @@ class DashboardAPI:
                 return [job_view(job, include_text=True) for job in self.jobs.list(reminders_only=True)]
             case "/jobs":
                 return [job_view(job) for job in self.jobs.list()]
+            case "/executions":
+                return self.executions.snapshot()
             case "/briefing":
                 return self.briefing()
             case "/health":

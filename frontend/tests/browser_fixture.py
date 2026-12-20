@@ -2,9 +2,12 @@
 
 from dataclasses import replace
 from datetime import datetime, timezone
+import os
+from pathlib import Path
 from uuid import UUID
 
 from jarvis_os.api import DashboardAPI, DashboardServer, Session
+from jarvis_os.executions import FilesystemExecutionStore, SimulatedExecutionStore
 from jarvis_os.jobs import BriefingSchedule, Failure, Job, JobKind, JobService, JobState
 from jarvis_os.tasks import Task, TaskCompleted, TaskNotFound, TaskService
 
@@ -100,7 +103,9 @@ class DemoAPI(DashboardAPI):
 
 if __name__ == "__main__":
     store = MemoryStore()
-    api = DemoAPI(TaskService(store), JobService(store, USER, clock=lambda: NOW), Session(KEY))
+    execution_dir = os.environ.get("JARVIS_EXECUTION_DIR", "").strip()
+    executions = FilesystemExecutionStore(Path(execution_dir)) if execution_dir else SimulatedExecutionStore()
+    api = DemoAPI(TaskService(store), JobService(store, USER, clock=lambda: NOW), Session(KEY), executions=executions)
     with DashboardServer(api) as server:
         print("JARVIS synthetic fixture ready", flush=True)
         server.serve_forever()
