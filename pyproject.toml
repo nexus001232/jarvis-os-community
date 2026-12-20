@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-os-community"
+version = "0.1.0"
+description = "Local-first operations control center with synthetic demo mode, revocable sessions, and durable job state rules"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.3,<4"]
+
+[project.scripts]
+jarvis-api = "jarvis_os.api:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
