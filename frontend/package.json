@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:browser": "playwright test",
-    "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test --experimental-test-isolation=none tests/*.test.mjs"
   },
   "dependencies": {
     "next": "16.5.0",

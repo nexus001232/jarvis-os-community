@@ -3,7 +3,7 @@ const ORIGIN = `http://${DASHBOARD_HOST}`;
 const PYTHON_API = "http://127.0.0.1:8765";
 const MAX_BODY_BYTES = 8192;
 
-const readRoutes = new Set(["session", "tasks", "reminders", "jobs", "briefing", "health"]);
+const readRoutes = new Set(["session", "tasks", "reminders", "jobs", "briefing", "health", "executions"]);
 const writeRoutes = new Set(["session/login", "session/logout", "tasks", "tasks/complete",
   "tasks/reschedule", "reminders", "reminders/cancel", "briefing"]);
 

@@ -117,3 +117,5 @@ npm run test:browser
 ## Security
 
 See [docs/SECURITY.md](docs/SECURITY.md) for the loopback threat model, secret isolation rules, and PostgreSQL privilege boundaries. Do not enter real personal or production credentials into the synthetic demo.
+
+The [Executions tab](docs/executions-sim.png) displays synthetic receipt status and integrity checks. The API also supports a local read-only receipt directory. See the architecture and security guides before selecting it.

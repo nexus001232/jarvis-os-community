@@ -1,9 +1,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, skipIf
 from unittest.mock import patch
 
-from psycopg.conninfo import conninfo_to_dict
+try:
+    from psycopg.conninfo import conninfo_to_dict
+except ImportError:  # Optional [postgres] extra; stdlib-only runs skip DSN tests.
+    conninfo_to_dict = None
 
 from jarvis_os.config import CONTAINER_CA, Settings, read_runtime_file, secure_dsn
 
@@ -24,6 +27,7 @@ class ConfigurationTests(TestCase):
         self.runtime_file.write_text(text)
         self.runtime_file.chmod(mode)
 
+    @skipIf(conninfo_to_dict is None, "optional psycopg[binary] extra not installed")
     def test_canonical_host_mapping_preserves_file_and_values(self):
         body = f"# Fixture\nJARVIS_DATABASE_URL={DSN}\nJARVIS_DASHBOARD_KEY={KEY}\nTELEGRAM_USER_ID=42\n"
         self.write(body)
@@ -67,6 +71,7 @@ class ConfigurationTests(TestCase):
         with self.assertRaisesRegex(ValueError, "JARVIS_DASHBOARD_KEY"):
             Settings.from_environment().require_dashboard_key()
 
+    @skipIf(conninfo_to_dict is None, "optional psycopg[binary] extra not installed")
     def test_bad_tls_role_ca_and_conninfo_fail_closed(self):
         good = DSN.replace(str(CONTAINER_CA), str(self.ca))
         self.assertIn("gssencmode=disable", secure_dsn(good))
@@ -81,6 +86,7 @@ class ConfigurationTests(TestCase):
             with self.assertRaisesRegex(ValueError, "service"):
                 secure_dsn(good)
 
+    @skipIf(conninfo_to_dict is None, "optional psycopg[binary] extra not installed")
     def test_unexpected_conninfo_parameter_types_fail_closed(self):
         options = conninfo_to_dict(DSN)
         for key, message in (
@@ -95,6 +101,7 @@ class ConfigurationTests(TestCase):
                         with self.assertRaisesRegex(ValueError, message):
                             secure_dsn(DSN, ca_override=self.ca)
 
+    @skipIf(conninfo_to_dict is None, "optional psycopg[binary] extra not installed")
     def test_empty_ca_file_fails(self):
         self.ca.write_text("")
         with self.assertRaisesRegex(ValueError, "nonempty"):

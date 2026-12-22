@@ -42,3 +42,5 @@ A `POST /api/tasks` or `POST /api/reminders` request can succeed on the server w
 - `frontend/tests/browser_fixture.py` serves fictional records only and returns `"synthetic": true` on `/session`.
 - `scripts/run_demo.py` launches both servers on `127.0.0.1` with a minimal frontend environment allowlist and refuses startup if `frontend/.env*` exists.
 - The community release intentionally omits live messaging transport, CLI account discovery, and deployment manifests.
+
+The Executions tab reads authenticated GET /executions through the dashboard gateway. The demo uses SimulatedExecutionStore by default. An explicitly configured JARVIS_EXECUTION_DIR selects the read-only FilesystemExecutionStore.

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const key = "a".repeat(64); // Public key for the in-memory fixture.
-const sections = ["Overview", "Tasks", "Reminders", "Jobs", "Briefings"] as const;
+const sections = ["Overview", "Tasks", "Reminders", "Jobs", "Briefings", "Executions"] as const;
 const due = "2026-12-06T13:30";
 
 async function signIn(page: Page) {
@@ -361,4 +361,25 @@ test("reconciles a committed task after response loss and clears signed-out tabs
   await other.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByLabel("Dashboard access key")).toBeVisible();
   await expect(page.getByText("Check saved receipt")).toHaveCount(0);
+});
+
+test("displays read-only simulated execution records with explicit mode and integrity badges", async ({ page }) => {
+  await signIn(page);
+  await navigate(page, "Executions");
+  await expect(page.getByRole("status")).toContainText("Simulated execution records · Fictional data · No live dispatch");
+  const table = page.getByRole("table");
+  await expect(table.getByText("SIM-1")).toBeVisible();
+  await expect(table.getByText("sim-run-001")).toBeVisible();
+  await expect(table.getByText("Simulated").first()).toBeVisible();
+  await expect(table.getByText("Accepted", { exact: true })).toBeVisible();
+  await expect(table.getByText("Returned", { exact: true })).toBeVisible();
+  await expect(table.getByText("Blocked", { exact: true }).first()).toBeVisible();
+  await expect(table.getByText("Pending", { exact: true })).toBeVisible();
+  await expect(table.getByText("Verified", { exact: true }).first()).toBeVisible();
+  await expect(table.getByText("Mismatch", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+  if (process.env.EXECUTIONS_SCREENSHOT) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: process.env.EXECUTIONS_SCREENSHOT });
+  }
 });

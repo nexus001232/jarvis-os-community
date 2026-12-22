@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { read, RequestError, write } from "../lib/api";
-import type { Briefing, Job, Reads, Reminder, Task } from "../lib/api";
+import type { Briefing, ExecutionInventory, Job, Reads, Reminder, Task } from "../lib/api";
 import { displayTime, jobStatus, matchesSearch, taipeiInput, taipeiTimestamp } from "../lib/presentation";
 
-const sections = ["Overview", "Tasks", "Reminders", "Jobs", "Briefings"] as const;
+const sections = ["Overview", "Tasks", "Reminders", "Jobs", "Briefings", "Executions"] as const;
 type Section = typeof sections[number];
-const resources = ["tasks", "reminders", "jobs", "briefing", "health"] as const;
+const resources = ["tasks", "reminders", "jobs", "briefing", "health", "executions"] as const;
 type Resource = typeof resources[number];
 type Data = Pick<Reads, Resource>;
 type Failures = Partial<Record<Resource, string>>;
@@ -19,6 +19,17 @@ const labels: Record<string, string> = {
   open: "Open", queued: "Queued", running: "Running", completed: "Completed",
   canceled: "Canceled", failed: "Failed", delivery_uncertain: "Delivery uncertain", enabled: "Enabled",
   disabled: "Disabled",
+  accepted: "Accepted", returned: "Returned", rejected: "Rejected", blocked: "Blocked",
+  pending: "Pending", historical: "Historical",
+};
+const approvalLabels: Record<string, string> = {
+  approved: "Approved",
+  pending_review: "Pending review",
+  rejected: "Rejected",
+  blocked: "Blocked",
+  pending_reconciliation: "Pending reconciliation",
+  failed: "Failed",
+  historical_ineligible: "Historical (ineligible)",
 };
 const failureText: Record<string, string> = {
   lease_expired: "The worker lease expired.",
@@ -36,6 +47,7 @@ const copy: Record<Section, string> = {
   Reminders: "Schedule and manage reminders delivered to your private Telegram chat.",
   Jobs: "Review recent worker executions and delivery outcomes.",
   Briefings: "Configure your daily task summary in Asia/Taipei.",
+  Executions: "Read-only audit of bridge execution receipts, review states, and artifact integrity.",
 };
 
 function message(error: unknown) {
@@ -146,6 +158,58 @@ function JobTimeline({ jobs, demo }: { jobs: Job[]; demo: boolean }) {
       {job.last_error && <p className="job-error">{demo && job.last_error === "delivery_uncertain" ? "Delivery could not be confirmed in this simulation." : failureText[job.last_error] ?? "The worker reported an error."}</p>}
     </li>)}
   </ol>;
+}
+
+function artifactIntegrity(verified: boolean | null, artifactPath: string | null) {
+  if (verified === true) return { state: "completed", text: "Verified" };
+  if (verified === false) return { state: "failed", text: "Mismatch" };
+  if (artifactPath) return { state: "queued", text: "Missing" };
+  return null;
+}
+
+function ExecutionView({ inventory }: { inventory: ExecutionInventory }) {
+  const isSimulated = inventory.execution_mode === "simulated";
+  const banner = isSimulated
+    ? "Simulated execution records · Fictional data · No live dispatch"
+    : inventory.trust_anchor_present
+      ? "Actual execution records · Trust anchor present · Read-only view"
+      : "Actual execution records · Read-only · Live dispatch disabled (operator trust anchor required)";
+  return <>
+    <p className={`notice ${isSimulated ? "warning" : "info"}`} role="status">{banner}</p>
+    {!inventory.records.length ? <p className="empty">No execution records found in {inventory.source_label}.</p> :
+      <table><thead><tr>
+        <th scope="col">Task</th>
+        <th scope="col">Mode</th>
+        <th scope="col">Status</th>
+        <th scope="col">Approval</th>
+        <th scope="col">Artifact</th>
+        <th scope="col">Child thread</th>
+      </tr></thead><tbody>
+        {inventory.records.map((record) => {
+          const integrity = artifactIntegrity(record.artifact_verified, record.artifact_path);
+          return <tr key={record.task_id}>
+            <td data-label="Task" className="record-name">
+              <div><code>{record.task_id}</code>{record.objective ? ` · ${record.objective}` : ""}</div>
+              {record.delivery_problem && <div className="exec-note">{record.delivery_problem}</div>}
+            </td>
+            <td data-label="Mode">
+              <span className={`badge mode-${record.execution_mode}`}>
+                <i aria-hidden="true" />{record.execution_mode === "actual" ? "Actual" : "Simulated"}
+              </span>
+            </td>
+            <td data-label="Status"><Badge state={record.status.toLowerCase()} /></td>
+            <td data-label="Approval">{approvalLabels[record.approval_state] ?? record.approval_state}</td>
+            <td data-label="Artifact">
+              {integrity ? <span className={`badge state-${integrity.state}`}><i aria-hidden="true" />{integrity.text}</span>
+                : <span className="muted">—</span>}
+            </td>
+            <td data-label="Child thread">
+              {record.child_thread_id ? <code className="exec-thread">{record.child_thread_id}</code> : <span className="muted">—</span>}
+            </td>
+          </tr>;
+        })}
+      </tbody></table>}
+  </>;
 }
 
 function signOutError(error: unknown) {
@@ -446,6 +510,11 @@ export function Dashboard() {
             {data.briefing && <BriefingForm briefing={data.briefing} busy={busy}
               save={(value) => void mutate(() => write("briefing", { value }),
                 value === "off" ? "Briefing disabled." : "Briefing schedule saved.")} />}
+          </ResourceView>
+        </Panel>}
+        {section === "Executions" && <Panel title="Execution records">
+          <ResourceView value={data.executions} error={failures.executions}>
+            {data.executions && <ExecutionView inventory={data.executions} />}
           </ResourceView>
         </Panel>}
       </main>

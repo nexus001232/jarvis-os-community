@@ -31,3 +31,5 @@ JARVIS OS Community is designed for **loopback-only** execution (`127.0.0.1:3000
 - No rate limiting, CSRF double-submit beyond strict same-origin/custom-header checks, or multi-user RBAC is included.
 - Server-side idempotency keys for task and reminder creation endpoints are not implemented; ambiguous UI retries are mitigated client-side by closing the editor after uncertain responses.
 - Optional third-party dependencies are installed separately by the user and should be audited against your own environment's security policy.
+
+Execution receipts can contain operator-specific data. Use synthetic mode for shared screenshots. The audit view exposes no dispatch controls and reports live_dispatch_enabled as false.
